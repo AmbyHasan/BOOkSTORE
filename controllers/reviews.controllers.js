@@ -1,21 +1,22 @@
-import { Books } from "../models/books.models.js";
-import { Users } from "../models/users.models.js";
-import { Reviews } from "../models/review.models.js";
+import { books } from "../models/books.models.js";
+import { users } from "../models/users.models.js";
+import { reviews } from "../models/review.models.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import jwt from "jsonwebtoken";
 
 const getReviews = (bookReview) => {
-   return bookReview.map(r => r.review);// return an array of reviews
+   return bookReview.map(r => r.review);// returning the array of reviews
 
 }
 
 
-const getBookReview = async (req,res) => {
-    const bookId = req.params.id;
+//getBookReview
+const getBookReview = async (req, res, next) => {
+ const bookId = req.params.id;
     if(!bookId) throw new ApiError(401,"Please select a book for reading its reviews");
     try {
-        const bookReview = await Reviews.find({
+        const bookReview = await reviews.find({
             bookId,
         });
         if(!bookReview || bookReview.length === 0){
@@ -36,13 +37,14 @@ const getBookReview = async (req,res) => {
         throw new ApiError(401,"Something went wrong while getting the review for the book");       
     }
     
-}
+};
 
 
+//addReview 
 const addReview = async (req,res) => {
     const bookId = req.params.id;
     if(!bookId) throw new ApiError(401,"Please provide the BookId");
-    const bookExists = await Books.findOne({
+    const bookExists = await books.findOne({
         isbn : bookId
     });
     if(!bookExists) throw new ApiError(401,"This book does not exists");
@@ -55,7 +57,7 @@ const addReview = async (req,res) => {
 
     const {userReview} = req.body;
     if(!userReview) throw new ApiError(401,"Please provide the review");
-    const user = await Users.findOne({
+    const user = await users.findOne({
         _id : isValid._id
     });
     if(!user) throw new ApiError(401,"User does not exists"); 
@@ -63,7 +65,7 @@ const addReview = async (req,res) => {
 
 
     try {
-        const reviewAdded = await Reviews.create({
+        const reviewAdded = await reviews.create({
             bookId : bookExists._id,
             userId : isValid._id,
             review  : userReview
@@ -83,6 +85,8 @@ const addReview = async (req,res) => {
 }
 
 
+
+//modifyReview
 const modifyReview = async(req,res) => {
     const newReview = req.body;
     if(!newReview || newReview === "") throw new ApiError(401,"Please enter the new Review");
@@ -91,7 +95,7 @@ const modifyReview = async(req,res) => {
     const token = req.cookies?.token;
     console.log(bookIsbn);
     if(!token) throw new ApiError(401,"Please logIn first");
-    const bookId = await Books.findOne({
+    const bookId = await books.findOne({
         isbn : bookIsbn
     });
     if(!bookId) throw new ApiError(401,"Book does not exists");
@@ -99,7 +103,7 @@ const modifyReview = async(req,res) => {
     if(!isValid) throw new ApiError(401,"Please logIn again , your cookie is invalid");
 
    try {
-      const review = await Reviews.findOneAndUpdate({
+      const review = await reviews.findOneAndUpdate({
         bookId : bookId._id,
         userId : isValid._id
       },{
@@ -115,6 +119,8 @@ const modifyReview = async(req,res) => {
 
 }
 
+
+//deleteReview
 const deleteReview = async (req, res, next) => {
   try {
     const { id: isbn } = req.params;
@@ -127,17 +133,17 @@ const deleteReview = async (req, res, next) => {
     const userId = decoded?._id;
     if (!userId) throw new ApiError(401, "Invalid token");
 
-    const book = await Books.findOne({ isbn });
+    const book = await books.findOne({ isbn });
     if (!book) throw new ApiError(404, "Book not found");
 
-    const review = await Reviews.findOne({ book: book._id, user: userId });
+    const review = await reviews.findOne({ book: book._id, user: userId });
     if (!review) throw new ApiError(404, "Review not found");
 
     const reviewId = review._id;
 
-    await Reviews.findByIdAndDelete(reviewId);
-    await Books.findByIdAndUpdate(book._id, { $pull: { reviews: reviewId } });
-    await Users.findByIdAndUpdate(userId, { $pull: { reviews: reviewId } });
+    await reviews.findByIdAndDelete(reviewId);
+    await books.findByIdAndUpdate(book._id, { $pull: { reviews: reviewId } });
+    await users.findByIdAndUpdate(userId, { $pull: { reviews: reviewId } });
 
     return res
       .status(200)

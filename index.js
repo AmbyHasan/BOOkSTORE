@@ -8,11 +8,15 @@ dotenv.config({
   path: "./.env",
 });
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3000 //localhost;
 
+
+//introducing the middlwares
 app.use(express.json());
 app.use(cookieParser());
-// -- connecting db and eventually starting server using callback
+
+
+//first we will connect the db and after that we will start the server
 
 connectDB()
   .then(() => {
@@ -24,7 +28,7 @@ connectDB()
     console.log("Error occured", e);
   });
 
-// ---------------------------------------------------
 
+//calling the api's
 app.use("/api/v1",router);
-//  ----------------------------------------------
+

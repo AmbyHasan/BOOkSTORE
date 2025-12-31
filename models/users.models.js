@@ -1,5 +1,5 @@
 import mongoose , {Schema} from "mongoose";
-import { Books } from "./books.models.js";
+import { books } from "./books.models.js";
 import bcrypt from "bcrypt";
 
 const userSchema =  new Schema({
@@ -33,7 +33,7 @@ const userSchema =  new Schema({
 });
 
 
-const Users = mongoose.model("Users",userSchema, "users");
+const users = mongoose.model("users",userSchema);
 
 userSchema.pre("save",async function(next){
     if(!this.isModified("password")) return next(); 
@@ -44,12 +44,8 @@ userSchema.pre("save",async function(next){
 });
 
 
-userSchema.methods.generateAccessToken = async function(){
-
-}
 
 
 
 
-
-export {Users};
+export {users};

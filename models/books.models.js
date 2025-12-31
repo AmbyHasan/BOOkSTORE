@@ -26,6 +26,6 @@ const bookSchema = new Schema({
     }]
 });
 
-const Books = mongoose.model("Book",bookSchema,"books");
+const books = mongoose.model("books",bookSchema);
 
-export { Books };
+export { books };

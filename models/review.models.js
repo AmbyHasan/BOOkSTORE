@@ -1,6 +1,5 @@
-import { Users } from "../models/users.models.js";
 import mongoose,{Schema} from "mongoose";
-import { Books } from "../models/books.models.js";
+
 
 
 
@@ -22,6 +21,6 @@ const reviewSchema = new Schema({
     }
 });
 
-const Reviews = mongoose.model("Review",reviewSchema,"reviews");
+const reviews = mongoose.model("reviews",reviewSchema);
 
-export {Reviews};
+export {reviews};
